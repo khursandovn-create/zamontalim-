@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zamon Ta'lim — Amaliy Kurslar</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-2 font-bold text-xl">
+        <span class="bg-emerald-500 text-slate-950 px-2 py-1 rounded">ZT</span> Zamon Ta'lim
+      </div>
+      
+      <!-- Desktop Menyular -->
+      <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+        <!-- Darslar Dropdown menyusi -->
+        <div class="relative group">
+          <button class="flex items-center gap-1 hover:text-emerald-400 py-2">
+            📚 Darslar ▾
+          </button>
+          <div id="nav-courses-dropdown" class="hidden group-hover:block absolute left-0 top-full w-64 bg-slate-900 border border-slate-700 rounded-xl shadow-xl p-2 space-y-1 z-50">
+            <!-- JS orqali dinamik to'ldiriladi -->
+          </div>
+        </div>
+
+        <a href="#demo" class="hover:text-emerald-400">Bepul dars</a>
+        <a href="#courses" class="hover:text-emerald-400">Kurslar</a>
+        <a href="#mentors" class="hover:text-emerald-400">Spikerlar</a>
+        <a href="#reviews" class="hover:text-emerald-400">Fikrlar</a>
+        <a href="https://t.me" target="_blank" class="hover:text-emerald-400">Telegram kanal</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="#lead-form" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm">
+          Ariza qoldirish
+        </a>
+        <!-- Mobil menyu tugmasi -->
+        <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="md:hidden bg-slate-800 p-2 rounded-lg text-slate-200">
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobil Menyular -->
+    <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-b border-slate-800 px-4 py-4 space-y-3 text-sm">
+      <div class="font-bold text-emerald-400">📚 Darslarga tezkor kirish:</div>
+      <div id="mobile-courses-list" class="pl-3 space-y-2 border-l border-slate-700"></div>
+      <hr class="border-slate-800">
+      <a href="#demo" onclick="closeMobileMenu()" class="block hover:text-emerald-400">🎬 Bepul sinov darsi</a>
+      <a href="#courses" onclick="closeMobileMenu()" class="block hover:text-emerald-400">💼 Barcha kurslar</a>
+      <a href="#mentors" onclick="closeMobileMenu()" class="block hover:text-emerald-400">👨‍🏫 Spikerlar</a>
+      <a href="https://t.me" target="_blank" class="block text-emerald-400">📢 Rasmiy Telegram kanal</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-4 py-16 text-center">
+    <span class="inline-block bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full text-xs mb-4">
+      Amaliy video darslar va tayyor shablonlar
+    </span>
+    <h1 class="text-3xl md:text-5xl font-extrabold mb-6">Zamonaviy kasblarni amaliyotda o‘rganing</h1>
+    <p class="text-slate-400 max-w-2xl mx-auto mb-8">
+      Real ish jarayonlariga asoslangan qisqa video darslar, tayyor hujjatlar va umrbod yopiq kanalga kirish imkoniyati.
+    </p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="#courses" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-6 py-3 rounded-xl">Kurslarni tanlash</a>
+      <a href="#demo" class="border border-slate-700 hover:border-slate-500 px-6 py-3 rounded-xl">Bepul darsni ko‘rish</a>
+    </div>
+  </section>
+
+  <!-- Bepul Sinov Darsi (Demo) -->
+  <section id="demo" class="max-w-4xl mx-auto px-4 py-12">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center">
+      <h2 class="text-2xl font-bold mb-2">1-darsni bepul tomosha qiling</h2>
+      <p class="text-slate-400 text-sm mb-6">Sotib olishdan oldin dars sifati va tushuntirish uslubi bilan tanishing.</p>
+      <div id="demo-video-container" class="aspect-video bg-slate-800 rounded-xl flex items-center justify-center border border-slate-700 overflow-hidden">
+        <p class="text-slate-400 text-sm">🎬 Demo video joyi (Admin paneldan YouTube link qo‘shishingiz mumkin)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kurslar Katalogi (Dinamik) -->
+  <section id="courses" class="max-w-6xl mx-auto px-4 py-12">
+    <h2 class="text-3xl font-bold text-center mb-8">Amaliy kurslar katalogi</h2>
+    <div id="courses-grid" class="grid md:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- Spikerlar (Ishonch bloki) -->
+  <section id="mentors" class="max-w-6xl mx-auto px-4 py-12">
+    <h2 class="text-2xl font-bold text-center mb-8">Darslarni kim o‘tadi?</h2>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+        <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center font-bold mb-4">AM</div>
+        <h3 class="font-bold text-lg">Amaliyotchi Bosh Hisobchi</h3>
+        <p class="text-emerald-400 text-xs mb-2">8+ yillik tajriba • 1C va Soliq eksperti</p>
+        <p class="text-slate-400 text-sm">50 dan ortiq MChJ va YaTT korxonalarining buxgalteriyasini noldan yo‘lga qo‘ygan.</p>
+      </div>
+      <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+        <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center font-bold mb-4">SM</div>
+        <h3 class="font-bold text-lg">Sotuv va CRM Eksperti</h3>
+        <p class="text-emerald-400 text-xs mb-2">6+ yillik tajriba • AmoCRM integrator</p>
+        <p class="text-slate-400 text-sm">Bizneslarda sotuv bo‘limini tizimlashtirish va konversiyani oshirish bo‘yicha mutaxassis.</p>
+      </div>
+      <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+        <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center font-bold mb-4">ET</div>
+        <h3 class="font-bold text-lg">Marketpleys Mutaxassisi</h3>
+        <p class="text-emerald-400 text-xs mb-2">4+ yillik tajriba • Uzum & WB</p>
+        <p class="text-slate-400 text-sm">Mahalliy va xalqaro marketpleyslarda do‘kon ochish va savdoni oshirish amaliyotchisi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- O'quvchilar Fikrlari -->
+  <section id="reviews" class="max-w-6xl mx-auto px-4 py-12">
+    <h2 class="text-2xl font-bold text-center mb-8">O‘quvchilarimiz natijalari</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+        <p class="text-slate-300 text-sm mb-4">"Buxgalteriya kursidagi 1C va Didox darslari juda tushunarli ekan. Ortiqcha nazariyasiz 1 haftada ishni o‘rganib, kichik korxonaga ishga kirdim."</p>
+        <div class="text-xs text-emerald-400 font-semibold">— Sardor K., Buxgalteriya kursi bitiruvchisi</div>
+      </div>
+      <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+        <p class="text-slate-300 text-sm mb-4">"Excel shablonlari va sotuv skriptlari tayyor holda berilgani vaqtimni ancha tejadi. Narxiga nisbatan qiymati juda yuqori."</p>
+        <div class="text-xs text-emerald-400 font-semibold">— Madina R., Tadbirkor</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ariza qoldirish shakli (Lead Form) -->
+  <section id="lead-form" class="max-w-xl mx-auto px-4 py-12">
+    <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6">
+      <h2 class="text-2xl font-bold mb-2 text-center">Bepul maslahat yoki kursga yozilish</h2>
+      <p class="text-slate-400 text-sm text-center mb-6">Raqamingizni qoldiring, mutaxassisimiz Telegram orqali bog‘lanadi.</p>
+      <form onsubmit="submitLead(event)" class="space-y-4">
+        <input type="text" id="lead-name" required placeholder="Ismingiz" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm" />
+        <input type="tel" id="lead-phone" required placeholder="+998 94 625 60 68" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm" />
+        <select id="lead-course" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm"></select>
+        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3 rounded-xl">
+          Ariza yuborish
+        </button>
+      </form>
+      <p id="lead-success" class="hidden text-emerald-400 text-sm text-center mt-4">✅ Arizangiz qabul qilindi! Tez orada bog‘lanamiz.</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 py-8 text-center text-sm text-slate-400 space-y-2">
+    <p>
+      Telegram admin: <a href="https://t.me" target="_blank" class="text-emerald-400 hover:underline">@accountant_0113</a> | 
+      Tel: <a href="tel:+998946256068" class="text-emerald-400 hover:underline">+998 (94) 625-60-68</a>
+    </p>
+    <p>
+      Rasmiy Telegram kanal: <a href="https://t.me" target="_blank" class="text-emerald-400 hover:underline">t.me/zamontalim_admin</a>
+    </p>
+    <div class="pt-2 flex justify-center items-center gap-4">
+      <p>© 2026 Zamon Ta'lim. Barcha huquqlar himoyalangan.</p>
+      <button onclick="openAdminPanel()" class="text-xs text-slate-600 hover:text-emerald-400 underline">Admin kirish</button>
+    </div>
+  </footer>
+
+  <!-- Kurs Dasturi va Video Darslar Modal -->
+  <div id="syllabus-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
+
