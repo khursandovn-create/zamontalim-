@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zamon Ta'lim — Amaliy Kurslar</title>
-  <script src="https://tailwindcss.com"></script>
+    <script src="https://tailwindcss.com"></script>
   <style>
     html { scroll-behavior: smooth; }
   </style>
@@ -278,3 +278,90 @@
       </div>
     </div>
   </div>
+  <script>
+    const defaultCourses = [
+      { id: 1, title: "Amaliy Buxgalteriya (1C + Soliq)", price: "600 000 so'm", duration: "15 ta amaliy dars • Umrbod kirish", bonus: "Tayyor Excel shablonlar + Yopiq Telegram guruh", desc: "MChJ va YaTT korxonalari buxgalteriyasini noldan balansgacha mustaqil yuritish.", lessons: ["1-dars: Korxona ochish va soliq turlari", "2-dars: 1C 8.3 dasturini sozlash", "3-dars: Didox.uz va My.soliq.uz hisobotlari", "4-dars: Ish haqi va balansni yopish"] },
+      { id: 2, title: "Sotuv Bo‘limi va AmoCRM", price: "450 000 so'm", duration: "10 ta video dars • Tayyor skriptlar", bonus: "Sotuv voronkasi + Mijozlar bazasi", desc: "Mijozlar bilan professional muloqot va sotuv hajmini tizimli oshirish.", lessons: ["1-dars: Sovuq qo‘ng‘iroqlar", "2-dars: E'tirozlar bilan ishlash", "3-dars: AmoCRM voronka qurish", "4-dars: Sotuv menejerlari KPI tizimi"] },
+      { id: 3, title: "Uzum Market va Marketpleyslar", price: "500 000 so'm", duration: "12 ta amaliy dars • Kurator yordami", bonus: "Foyda/zarar kalkulyatori + Tovarlar tahlili", desc: "Marketpleyslarda do‘kon ochish va savdoni birinchi oydan yo‘lga qo‘yish.", lessons: ["1-dars: Xaridorgir tovar topish", "2-dars: Do‘kon ochish va hujjatlar", "3-dars: Sotuvchi kartochka dizayni", "4-dars: Omborga tovar topshirish"] }
+    ];
+    const defaultResources = [
+      { id: 1, title: "Yopiq Telegram kanali", link: "https://t.me" },
+      { id: 2, title: "Admin aloqa", link: "https://t.me | +998 94 625 60 68" }
+    ];
+    let courses = JSON.parse(localStorage.getItem('zt_courses')) || defaultCourses;
+    let leads = JSON.parse(localStorage.getItem('zt_leads')) || [];
+    let resources = JSON.parse(localStorage.getItem('zt_resources')) || defaultResources;
+    let currentLeadFilter = 'all', selectedModalCourseTitle = '';
+
+    document.addEventListener('DOMContentLoaded', () => { renderCourses(); loadDemoVideo(); loadTgConfig(); updateAdminStats(); });
+
+    function renderCourses() {
+      const grid = document.getElementById('courses-grid'), select = document.getElementById('lead-course'), navDropdown = document.getElementById('nav-courses-dropdown'), mobileList = document.getElementById('mobile-courses-list');
+      grid.innerHTML = ''; select.innerHTML = '<option value="Umumiy maslahat">Kursni tanlang (yoki bepul maslahat)</option>'; navDropdown.innerHTML = ''; mobileList.innerHTML = '';
+      courses.forEach(c => {
+        grid.innerHTML += `<div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 transition rounded-2xl p-6 flex flex-col justify-between"><div><span class="text-xs text-emerald-400 font-medium">${c.duration}</span><h3 class="text-xl font-bold mt-2 mb-3">${c.title}</h3><p class="text-slate-400 text-sm mb-4">${c.desc}</p>${c.bonus ? `<div class="bg-emerald-500/10 text-emerald-300 text-xs p-2.5 rounded-lg mb-4">🎁 ${c.bonus}</div>` : ''}</div><div class="border-t border-slate-800 pt-4 flex items-center justify-between"><span class="font-bold text-lg text-white">${c.price}</span><button onclick="openCourseModal(${c.id})" class="bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-white text-sm font-semibold px-4 py-2 rounded-xl transition">Darslarga kirish →</button></div></div>`;
+        select.innerHTML += `<option value="${c.title}">${c.title} (${c.price})</option>`;
+        navDropdown.innerHTML += `<button onclick="openCourseModal(${c.id})" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex justify-between items-center"><span>${c.title}</span><span class="text-emerald-400">→</span></button>`;
+        mobileList.innerHTML += `<button onclick="openCourseModal(${c.id}); closeMobileMenu();" class="block text-left text-slate-300 hover:text-emerald-400 py-1">• ${c.title}</button>`;
+      });
+    }
+    function closeMobileMenu() { document.getElementById('mobile-menu').classList.add('hidden'); }
+    function openCourseModal(id) {
+      const c = courses.find(x => x.id === id); if (!c) return;
+      selectedModalCourseTitle = c.title;
+      document.getElementById('modal-title').innerText = c.title; document.getElementById('modal-desc').innerText = c.desc; document.getElementById('modal-price').innerText = c.price;
+      document.getElementById('modal-lessons').innerHTML = c.lessons.map(l => `<li>${l}</li>`).join('');
+      document.getElementById('modal-extra-info').innerHTML = `<div>⏱ <strong>Davomiyligi:</strong> ${c.duration}</div><div>🎁 <strong>Bonus:</strong> ${c.bonus || 'Tayyor shablonlar'}</div><div>👨‍🏫 <strong>Admin:</strong> @accountant_0113</div>`;
+      document.getElementById('syllabus-modal').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('syllabus-modal').classList.add('hidden'); }
+    function selectCourseForLead() { closeModal(); document.getElementById('lead-course').value = selectedModalCourseTitle; document.getElementById('lead-form').scrollIntoView({ behavior: 'smooth' }); }
+    function submitLead(e) {
+      e.preventDefault();
+      const newLead = { id: Date.now(), name: document.getElementById('lead-name').value.trim(), phone: document.getElementById('lead-phone').value.trim(), course: document.getElementById('lead-course').value, status: 'active', date: new Date().toLocaleString('uz-UZ') };
+      leads.unshift(newLead); localStorage.setItem('zt_leads', JSON.stringify(leads)); sendToTelegramBot(newLead); e.target.reset();
+      const msg = document.getElementById('lead-success'); msg.classList.remove('hidden'); setTimeout(() => msg.classList.add('hidden'), 5000); updateAdminStats();
+    }
+    function openAdminPanel() { if (prompt("Admin paroli (standart: 1234):") === "1234") { document.getElementById('admin-panel').classList.remove('hidden'); renderLeads(); renderAdminCourses(); renderAdminResources(); updateAdminStats(); } }
+    function closeAdminPanel() { document.getElementById('admin-panel').classList.add('hidden'); }
+    function switchAdminTab(tab) {
+      ['leads', 'courses', 'resources'].forEach(t => { document.getElementById(`admin-tab-${t}`).classList.add('hidden'); const b = document.getElementById(`tab-btn-${t}`); b.classList.remove('bg-emerald-500', 'text-slate-950', 'font-bold'); b.classList.add('bg-slate-900', 'text-slate-300'); });
+      document.getElementById(`admin-tab-${tab}`).classList.remove('hidden'); const a = document.getElementById(`tab-btn-${tab}`); a.classList.remove('bg-slate-900', 'text-slate-300'); a.classList.add('bg-emerald-500', 'text-slate-950', 'font-bold');
+    }
+    function filterLeads(s) { currentLeadFilter = s; renderLeads(); }
+    function renderLeads() {
+      const container = document.getElementById('leads-list'), filtered = currentLeadFilter === 'all' ? leads : leads.filter(l => l.status === currentLeadFilter);
+      if (!filtered.length) { container.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center text-slate-400 text-sm">Arizalar yo‘q.</div>`; return; }
+      container.innerHTML = filtered.map(l => {
+        const badge = l.status === 'active' ? `<span class="bg-amber-500/20 text-amber-400 px-2.5 py-0.5 rounded-full text-xs">🟡 Faol</span>` : l.status === 'accepted' ? `<span class="bg-emerald-500/20 text-emerald-400 px-2.5 py-0.5 rounded-full text-xs">🟢 Qabul qilingan</span>` : `<span class="bg-rose-500/20 text-rose-400 px-2.5 py-0.5 rounded-full text-xs">🔴 Bekor qilingan</span>`;
+        return `<div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4"><div><div class="flex items-center gap-2"><span class="font-bold text-white">${l.name}</span>${badge}<span class="text-xs text-slate-500">${l.date}</span></div><div class="text-sm text-slate-300 mt-1">📞 <a href="tel:${l.phone}" class="text-emerald-400">${l.phone}</a> | 📚 ${l.course}</div></div><div class="flex gap-2">${l.status !== 'accepted' ? `<button onclick="changeLeadStatus(${l.id}, 'accepted')" class="bg-emerald-500 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-xs">✓ Qabul qilish</button>` : ''}${l.status !== 'rejected' ? `<button onclick="changeLeadStatus(${l.id}, 'rejected')" class="bg-rose-500/20 text-rose-400 border border-rose-500/40 font-semibold px-3 py-1.5 rounded-lg text-xs">✕ Bekor qilish</button>` : `<button onclick="changeLeadStatus(${l.id}, 'active')" class="bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg text-xs">↺ Faolga qaytarish</button>`}</div></div>`;
+      }).join('');
+    }
+    function changeLeadStatus(id, s) { leads = leads.map(l => l.id === id ? { ...l, status: s } : l); localStorage.setItem('zt_leads', JSON.stringify(leads)); renderLeads(); updateAdminStats(); }
+    function clearRejectedLeads() { if (confirm("Bekor qilingan arizalarni o‘chirasizmi?")) { leads = leads.filter(l => l.status !== 'rejected'); localStorage.setItem('zt_leads', JSON.stringify(leads)); renderLeads(); updateAdminStats(); } }
+    function updateAdminStats() { document.getElementById('stat-total').innerText = leads.length; document.getElementById('stat-active').innerText = leads.filter(l => l.status === 'active').length; document.getElementById('stat-accepted').innerText = leads.filter(l => l.status === 'accepted').length; document.getElementById('stat-rejected').innerText = leads.filter(l => l.status === 'rejected').length; }
+    function addNewCourse(e) {
+      e.preventDefault();
+      courses.push({ id: Date.now(), title: document.getElementById('new-course-title').value.trim(), price: document.getElementById('new-course-price').value.trim(), duration: document.getElementById('new-course-duration').value.trim(), bonus: document.getElementById('new-course-bonus').value.trim(), desc: document.getElementById('new-course-desc').value.trim(), lessons: document.getElementById('new-course-lessons').value.trim().split('\n').filter(Boolean) });
+      localStorage.setItem('zt_courses', JSON.stringify(courses)); renderCourses(); renderAdminCourses(); e.target.reset(); alert("✅ Kurs qo‘shildi!");
+    }
+    function renderAdminCourses() { document.getElementById('admin-courses-list').innerHTML = courses.map(c => `<div class="bg-slate-950 border border-slate-800 p-3 rounded-lg flex justify-between items-center"><div><div class="font-bold text-sm">${c.title} (${c.price})</div><div class="text-xs text-slate-400">${c.lessons.length} ta dars</div></div><button onclick="deleteCourse(${c.id})" class="text-rose-400 text-xs">O‘chirish</button></div>`).join(''); }
+    function deleteCourse(id) { if (confirm("O‘chirasizmi?")) { courses = courses.filter(c => c.id !== id); localStorage.setItem('zt_courses', JSON.stringify(courses)); renderCourses(); renderAdminCourses(); } }
+    function addResource(e) { e.preventDefault(); resources.push({ id: Date.now(), title: document.getElementById('res-title').value.trim(), link: document.getElementById('res-link').value.trim() }); localStorage.setItem('zt_resources', JSON.stringify(resources)); renderAdminResources(); e.target.reset(); }
+    function renderAdminResources() { document.getElementById('admin-resources-list').innerHTML = resources.map(r => `<div class="bg-slate-950 border border-slate-800 p-3 rounded-lg flex justify-between items-center text-sm"><div><span class="font-semibold text-white">${r.title}:</span> <span class="text-emerald-400">${r.link}</span></div><button onclick="deleteResource(${r.id})" class="text-rose-400 text-xs">O‘chirish</button></div>`).join(''); }
+    function deleteResource(id) { resources = resources.filter(r => r.id !== id); localStorage.setItem('zt_resources', JSON.stringify(resources)); renderAdminResources(); }
+    function saveDemoVideo() {
+      let u = document.getElementById('demo-url-input').value.trim(); if (!u) return;
+      if (u.includes('watch?v=')) u = u.replace('watch?v=', 'embed/').split('&')[0]; else if (u.includes('youtu.be/')) u = u.replace('youtu.be/', 'https://youtube.com');
+      localStorage.setItem('zt_demo_video', u); loadDemoVideo(); alert("✅ Video yangilandi!");
+    }
+    function loadDemoVideo() { const u = localStorage.getItem('zt_demo_video'); if (u) { document.getElementById('demo-url-input').value = u; document.getElementById('demo-video-container').innerHTML = `<iframe class="w-full h-full" src="${u}" frameborder="0" allowfullscreen></iframe>`; } }
+    function saveTgConfig() { localStorage.setItem('zt_tg_config', JSON.stringify({ token: document.getElementById('tg-token').value.trim(), chatId: document.getElementById('tg-chatid').value.trim() })); alert("✅ Saqlandi!"); }
+    function loadTgConfig() { const c = JSON.parse(localStorage.getItem('zt_tg_config')); if (c) { document.getElementById('tg-token').value = c.token || ''; document.getElementById('tg-chatid').value = c.chatId || ''; } }
+    function sendToTelegramBot(l) {
+      const c = JSON.parse(localStorage.getItem('zt_tg_config')); if (!c || !c.token || !c.chatId) return;
+      fetch('https://telegram.org' + c.token + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: c.chatId, text: `🆕 Yangi ariza (Zamon Ta'lim):\n👤 Ism: ${l.name}\n📞 Tel: ${l.phone}\n📚 Kurs: ${l.course}\n🕒 Vaqt: ${l.date}` }) }).catch(() => {});
+    }
+  </script>
+</body>
+</html>
